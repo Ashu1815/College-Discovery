@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model College {
+  id          String   @id @default(cuid())
+  name        String
+  city        String
+  state       String
+  feesPerYear Int      // in INR, annual fee
+  rating      Float    // 0.0 - 5.0
+  courses     String[] // e.g. ["B.Tech CSE", "MBA"]
+  type        String   // "Government" | "Private" | "Deemed"
+  establishedYear Int
+  description String   @db.Text
+  placementAvgLPA Float   // average placement package in LPA
+  placementTopLPA Float   // highest placement package in LPA
+  imageUrl    String?
+
+  reviews     Review[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([city])
+  @@index([rating])
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  collegeId  String
+  college    College  @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  authorName String
+  rating     Float
+  comment    String   @db.Text
+  createdAt  DateTime @default(now())
+
+  @@index([collegeId])
+}
